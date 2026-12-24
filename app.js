@@ -12,6 +12,7 @@ $("#nav").innerHTML=[["home","Home"],["lang","Language"],["levels","Lessons"],["
 const sum=a=>a.reduce((s,x)=>s+x,0),mine=()=>st.hist.filter(h=>h.lang==st.lang);
 function chart(title,a){const m=Math.max(1,...a),pts=a.map((v,i)=>`${a.length<2?150:i*300/(a.length-1)},${95-v/m*85}`);return `<div class="card">${title} (max ${Math.round(m)})<svg viewBox="-5 0 310 100" preserveAspectRatio="none"><polyline fill="none" stroke="#12867f" stroke-width="2" points="${pts.join(" ")}"/>${pts.map(p=>`<circle r="2" fill="#d98a0b" cx="${p.split(",")[0]}" cy="${p.split(",")[1]}"/>`).join("")}</svg></div>`}
 const V={
+train(){},
 home(){const n=L().length,d=Object.keys(P().done).length,today=mine().filter(h=>new Date(h.t).toDateString()==new Date().toDateString());
 app.innerHTML=`<h1>${st.lang=="ar"?"Arabic course":"English course"}</h1><progress max="${n}" value="${d}"></progress><p>${d} of ${n} lessons passed. Today: ${(sum(today.map(h=>h.sec))/60).toFixed(1)} minutes.</p><div class="row">${btn("Continue lesson","les:"+P().cur,true)}${btn("Speed test","go:test")}${btn("Weak keys","go:weak")}</div>`},
 lang(){app.innerHTML=`<h1>Choose a course</h1><div class="row">${btn("English (QWERTY)","lang:en",st.lang=="en")}${btn("العربية (Arabic 101)","lang:ar",st.lang=="ar")}</div><p>Each course keeps its own progress.</p>`},
