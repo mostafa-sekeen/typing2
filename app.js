@@ -8,11 +8,12 @@ const weak=()=>Object.entries(P().keys).filter(([c,k])=>k.w>=1).sort((a,b)=>b[1]
 const btn=(t,a,on,dis)=>`<button class="${on?"on":""}" data-a="${a}" ${dis?"disabled":""}>${t}</button>`;
 let view="home";
 function go(v){if(ses)record(false);ses=null;view=v;document.documentElement.dataset.theme=st.set.theme;document.documentElement.style.setProperty("--fs",st.set.font+"px");
-$("#nav").innerHTML=[["home","Home"],["lang","Language"],["levels","Lessons"],["test","Speed test"],["stats","Statistics"],["weak","Weak keys"],["settings","Settings"]].map(([i,t])=>btn(t,"go:"+i,i==v)).join("");V[v]()}
+$("#nav").innerHTML=[["home","Home"],["lang","Language"],["levels","Lessons"],["words","Common words"],["test","Speed test"],["stats","Statistics"],["weak","Weak keys"],["settings","Settings"]].map(([i,t])=>btn(t,"go:"+i,i==v)).join("");V[v]()}
 const sum=a=>a.reduce((s,x)=>s+x,0),mine=()=>st.hist.filter(h=>h.lang==st.lang);
 function chart(title,a){const m=Math.max(1,...a),pts=a.map((v,i)=>`${a.length<2?150:i*300/(a.length-1)},${95-v/m*85}`);return `<div class="card">${title} (max ${Math.round(m)})<svg viewBox="-5 0 310 100" preserveAspectRatio="none"><polyline fill="none" stroke="#12867f" stroke-width="2" points="${pts.join(" ")}"/>${pts.map(p=>`<circle r="2" fill="#d98a0b" cx="${p.split(",")[0]}" cy="${p.split(",")[1]}"/>`).join("")}</svg></div>`}
 const V={
 train(){},
+words(){app.innerHTML=`<h1>Common words</h1><p>Open at any time, in the current course language.</p><div class="grid">${GROUPS.map((g,i)=>btn(`${g[0]}<br><small>${pick(i).length} words</small>`,"words:"+i)).join("")}</div>`},
 home(){const n=L().length,d=Object.keys(P().done).length,today=mine().filter(h=>new Date(h.t).toDateString()==new Date().toDateString());
 app.innerHTML=`<h1>${st.lang=="ar"?"Arabic course":"English course"}</h1><progress max="${n}" value="${d}"></progress><p>${d} of ${n} lessons passed. Today: ${(sum(today.map(h=>h.sec))/60).toFixed(1)} minutes.</p><div class="row">${btn("Continue lesson","les:"+P().cur,true)}${btn("Speed test","go:test")}${btn("Weak keys","go:weak")}</div>`},
 lang(){app.innerHTML=`<h1>Choose a course</h1><div class="row">${btn("English (QWERTY)","lang:en",st.lang=="en")}${btn("العربية (Arabic 101)","lang:ar",st.lang=="ar")}</div><p>Each course keeps its own progress.</p>`},
@@ -57,12 +58,15 @@ record(true);draw();if(s.n!=null&&P().done[s.n]){const b=$(`[data-a="les:${s.n+1
 $("#res").innerHTML=`<div class="card"><h2>${msg||"Finished."}</h2><p>${x.wpm} WPM, ${x.acc}% accuracy, ${s.err} errors</p>${weak().length?btn("Practice weak keys","weak",1):""}</div>`}
 function weakStart(){const w=weak().map(x=>x[0]).filter(c=>c!=" ");if(!w.length)return go("weak");const pool=WORDS[st.lang].filter(x=>w.some(c=>x.includes(c)));
 start({title:"Weak keys: "+w.join(" "),again:weakStart,make:()=>many(30,()=>pool.length&&Math.random()<.5?rnd(pool):rnd(w)+rnd(w)+rnd(w))})}
+const GROUPS=[["Short words",w=>w.length<=3],["Medium words",w=>w.length==4],["Long words",w=>w.length>=5],["All words",()=>true]];
+const pick=i=>WORDS[st.lang].filter(GROUPS[i][1]);
+function words(i){start({title:GROUPS[i][0],make:()=>many(60,()=>rnd(pick(i))),again:()=>words(i)})}
 function lesson(n){const l=L()[n];if(!l||n&&!P().done[n-1])return go("levels");P().cur=n;save();start({n,title:l.v+": "+l.t,make:l.g,again:()=>lesson(n)})}
 function test(m){start({title:m+" minute test",end:m*60,make:()=>many(60,()=>rnd(WORDS[st.lang])),again:()=>test(m)})}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
 if(b.dataset.k){const c=b.dataset.k;if(c.startsWith("Shift")){shift=!shift;return draw()}if(c=="Space")return feed(" ");for(let r=0;r<4;r++){const i=CODES[r].indexOf(c);if(i>=0){const ch=LAYOUT[st.lang][shift||find(ses.text[ses.i])?.sh?1:0][r][i];shift=false;[...ch].forEach(feed)}}return}
 const[a,v]=(b.dataset.a||"").split(":");
-if(a=="go")go(v);if(a=="lang"){st.lang=v;save();go("home")}if(a=="les")lesson(+v);if(a=="test")test(+v);if(a=="weak")weakStart();if(a=="restart"){record(false);ses.again()}if(a=="finish")finish();
+if(a=="go")go(v);if(a=="lang"){st.lang=v;save();go("home")}if(a=="les")lesson(+v);if(a=="test")test(+v);if(a=="words")words(+v);if(a=="weak")weakStart();if(a=="restart"){record(false);ses.again()}if(a=="finish")finish();
 if(a=="reset"){if(b.textContent.startsWith("Tap")){st=blank();save();go("home")}else b.textContent="Tap again to erase everything"}});
 document.addEventListener("change",e=>{const k=e.target.dataset.s;if(!k)return;const v=e.target.value;st.set[k]=v=="true"?true:v=="false"?false:isNaN(v)?v:+v;save();go("settings")});
 document.addEventListener("keydown",e=>{if(!ses||ses.done||e.ctrlKey||e.metaKey||e.altKey)return;let ch;if(e.code=="Space")ch=" ";else for(let r=0;r<4;r++){const i=CODES[r].indexOf(e.code);if(i>=0)ch=LAYOUT[st.lang][e.shiftKey?1:0][r][i]}if(ch){e.preventDefault();[...ch].forEach(feed)}});
