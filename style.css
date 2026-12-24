@@ -18,3 +18,6 @@ textarea{width:100%;font:inherit;padding:10px;background:var(--card);color:var(-
 .f{width:6%;max-width:46px;border-radius:22px 22px 8px 8px;background:var(--card);border:3px solid var(--l);text-align:center;padding-top:6px;font-size:15px}
 .f.R{border-color:var(--r)}.f.hit{background:var(--l);color:#fff;transform:translateY(-8px)}.f.R.hit{background:var(--r)}
 svg{width:100%;height:150px;background:var(--card);border-radius:8px}
+#text{font-size:calc(var(--fs)*1.5);max-height:5.8em}
+.k{font-size:28px;font-weight:600;min-height:66px}
+.f{font-size:20px}#hint{font-size:22px}

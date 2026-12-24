@@ -15,10 +15,11 @@ function lessons(l){const out=[],add=(v,t,g)=>out.push({v,t,g});
 const drill=(set,n)=>set.map(c=>(c+c+c)).join(" ")+" "+many(n,()=>rnd(set)+rnd(set)+rnd(set));
 let known=[];
 [[1,2,"Home row",[[3,6],[2,7],[1,8],[0,9],[4,5]]],[2,1,"Top row",[[3,6],[2,7],[1,8],[0,9],[4,5],[10,11]]],[3,3,"Bottom row",[[3,6],[2,7],[1,8],[0,9],[4,5]]]].forEach(([v,row,name,pairs])=>{
-pairs.forEach(p=>{const s=keyChars(l,row,p);known.push(...s);add(name,s.join(" "),k=>drill(s,12*k))});
-add(name,"Review",k=>many(25*k,()=>many(1,()=>rnd(known)+rnd(known)+rnd(known))));
+pairs.forEach(p=>{const s=keyChars(l,row,p);known.push(...s);const all=[...known],pool=WORDS[l].filter(w=>[...w].every(c=>all.join("").includes(c))&&s.some(c=>w.includes(c)));
+add(name,s.join(" "),k=>drill(s,30*k)+" "+many(40*k,()=>{const g=[rnd(s),rnd(all),rnd(all)].sort(()=>Math.random()-.5).join("");return pool.length&&Math.random()<.35?rnd(pool):g}))});
+add(name,"Review",k=>many(60*k,()=>many(1,()=>rnd(known)+rnd(known)+rnd(known))));
 const pool=WORDS[l].filter(w=>[...w].every(c=>known.join("").includes(c)));
-if(pool.length>3)add(name,"Words",k=>many(20*k,()=>rnd(pool)))});
+if(pool.length>3)add(name,"Words",k=>many(45*k,()=>rnd(pool)))});
 const D="0123456789".split(""),E="٠١٢٣٤٥٦٧٨٩".split("");
 add("Numbers","Digits 0–9",k=>drill(D,12*k));
 add("Numbers","Combinations",k=>many(18*k,()=>""+(Math.random()*10000|0)));
